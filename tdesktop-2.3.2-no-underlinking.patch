@@ -1,10 +1,10 @@
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -109,6 +109,7 @@
-     desktop-app::external_openal
+@@ -126,6 +126,7 @@
      desktop-app::external_wallet_engine
      desktop-app::external_xxhash
+     $<$<OR:$<CONFIG:Debug>,$<AND:$<CONFIG:Release>,$<BOOL:${TDESKTOP_RELEASE_TEST_HARNESS}>>>:desktop-app::external_webrtc>
 +    -ljpeg -lvpx -lopenh264
  )
  
- if (NOT DESKTOP_APP_DISABLE_SWIFT6)
+ if (TARGET desktop-app::external_tdesktop_rust)

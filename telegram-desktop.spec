@@ -47,14 +47,14 @@
 Name: telegram-desktop
 # before every upgrade
 # try to up tg_owt project first
-Version:	7.4.7
+Version:	7.5.0
 Release:	1
 Group:	Networking/Instant Messenger
 
 # Application and 3rd-party modules licensing:
 # * Telegram Desktop - GPLv3+ with OpenSSL exception -- main tarball;
-# * tdesktop-rust - MIT and Apache-2.0 -- one static library since 7.3.0
-#   (tlottie and wallet-engine).
+# * tdesktop-rust - MIT and Apache-2.0 and GPLv3+ -- static library
+#   (tlottie, wallet-engine, tinyasr). tinylid ships no upstream license file.
 # * twidget (TelegramWidgetHelper) - BSD-3-Clause -- static library built here.
 #   Its crates.io dependencies are vendored (MIT and Apache-2.0).
 # * qt_functions.cpp - LGPLv3 -- build-time dependency.
@@ -66,16 +66,16 @@ Summary: Telegram Desktop official messaging app
 # Upstream frequently forgets to make the -full release. When that happens,
 # use the package-source.sh script in this repository.
 Source0: https://github.com/telegramdesktop/tdesktop/releases/download/v%{version}/%{appname}-%{version}%{tarsuffix}.tar.gz
-# cargo vendor of Telegram/ThirdParty/twidget/rust for this release.
+# cargo vendor of Telegram/ThirdParty/twidget/rust.
+# 7.5.0 Cargo.lock and Cargo.toml match 7.4.7, so this tarball is reused.
 # The build has no network.
 Source1: twidget-7.4.7-rust-vendor.tar.xz
 
 Requires: hicolor-icon-theme
 
-# 7.4.7 needs PrepareTransferRequest.gasless_messages and
-# wallet_client_error::UnsupportedSendMode from tdesktop-rust 7.4.7.
-BuildRequires: pkgconfig(tdesktop_rust) >= 7.4.7
-# 7.4.7 builds TelegramWidgetHelper from twidget. The workspace asks for rust 1.96.
+# 7.5 needs tinyasr.h, tinylid.h and the wallet APIs from tdesktop-rust 7.5.
+BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.0
+# 7.5 builds TelegramWidgetHelper from twidget. The workspace asks for rust 1.96.
 BuildRequires: cargo >= 1.96
 
 # Telegram Desktop require patched version of lxqt-qtplugin.
@@ -133,8 +133,8 @@ BuildRequires: cmake(RapidJSON)
 BuildRequires: pkgconfig(libfido2)
 BuildRequires: pkgconfig(gio-2.0)
 BuildRequires: pkgconfig(gio-unix-2.0)
-BuildRequires: pkgconfig(glibmm-2.68)
-BuildRequires: pkgconfig(giomm-2.68)
+# Upstream skips the glibmm external. The Qt portal port does not include
+# glibmm. cppgir still generates the webview D-Bus interface.
 BuildRequires: pkgconfig(gobject-introspection-1.0)
 %if %{with pango}
 BuildRequires: pkgconfig(pangocairo)
@@ -199,16 +199,12 @@ tdesktop-4.6.5-workaround-assert-on-startup.patch
 tdesktop-2.3.2-no-underlinking.patch
 tdesktop-4.11.3-zlib-ng.patch
 tdesktop-3.3.2-system-minizip.patch
-tdesktop-7.2.8-qtify-integration.patch
-tdesktop-7.2.9-complete-qtify.patch
-tdesktop-7.2.9-qtify-nokeywords.patch
 tdesktop-7.2.9-qtify-moc.patch
 tdesktop-7.2.9-webauthn-automoc.patch
-tdesktop-7.2.9-xdp-moc.patch
 tdesktop-7.2.9-libbase-automoc.patch
 tdesktop-7.2.9-webengine-link.patch
-tdesktop-7.3.0-webview-nav.patch
 tdesktop-7.4.7-widget-helper-vendor.patch
+tdesktop-7.5.0-qtify-refresh.patch
 
 %description
 Telegram is a non-profit cloud-based instant messaging service.

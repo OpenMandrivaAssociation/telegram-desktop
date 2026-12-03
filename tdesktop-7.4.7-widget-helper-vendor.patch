@@ -1,7 +1,7 @@
 --- a/Telegram/cmake/build_widget_helper_rust.cmake
 +++ b/Telegram/cmake/build_widget_helper_rust.cmake
-@@ -44,7 +44,9 @@
- function(build)
+@@ -46,7 +46,9 @@
+ function(build depfile)
      run("${CMAKE_COMMAND}" -E env ${environment}
          # As a static library alone: with the crate's rlib type beside it cargo leaves out link-time optimisation.
 -        "${HELPER_CARGO}" rustc --release --locked
