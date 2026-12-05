@@ -229,6 +229,12 @@ export PATH=%{_libdir}/qt6/bin:$PATH
 # tg_owt public headers include gio/gio.h; pass glib flags at cmake time (not spec parse time)
 export CXXFLAGS="${CXXFLAGS:-%{optflags}} $(pkg-config --cflags gio-2.0)"
 export CFLAGS="${CFLAGS:-%{optflags}} $(pkg-config --cflags gio-2.0)"
+%ifarch znver1
+# ninja -j1 still SIGKILLs (137) an -O2 compile of the larger boxes.
+CXXFLAGS="${CXXFLAGS} -O1"
+CFLAGS="${CFLAGS} -O1"
+export CXXFLAGS CFLAGS
+%endif
 %cmake -G Ninja \
 	-DCMAKE_CXX_STANDARD=20 \
 	-DCMAKE_BUILD_TYPE=Release \
@@ -271,8 +277,8 @@ touch build/changelog.txt
 CFLAGS="%{optflags} -fPIC -g1 -Wl,-v -fuse-ld=mold"
 
 # PCH stays on: the sources use names that only the precompiled header
-# provides. One job on znver1 keeps a second -O2 PCH from stacking on the
-# first. x86_64 at one job reached 2344/2522 when mock's 10 hour rpmbuild
+# provides. znver1 is -O1 and one job: a second -O2 compile is killed.
+# x86_64 at one job reached 2344/2522 when mock's 10 hour rpmbuild
 # timeout expired (694428), so that arch gets two jobs. aarch64 stays at four.
 %ifarch aarch64
 RPM_BUILD_NCPUS=4
