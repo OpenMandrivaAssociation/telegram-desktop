@@ -43,6 +43,10 @@
 # dwz on the Telegram binary OOMs/fails in %%install after a successful link.
 %global _find_debuginfo_dwz_opts %{nil}
 %undefine _debugsource_packages
+# find-debuginfo is killed on the Telegram binary on znver1 (712049).
+%ifarch znver1
+%global debug_package %{nil}
+%endif
 
 Name: telegram-desktop
 # before every upgrade
@@ -291,6 +295,11 @@ RPM_BUILD_NCPUS=1
 
 %install
 %ninja_install -C build
+%ifarch znver1
+# Drop DWARF before the debug post. debugedit of this binary is killed.
+%{__strip} --strip-unneeded %{buildroot}%{_bindir}/Telegram
+%{__strip} --strip-unneeded %{buildroot}%{_libexecdir}/TelegramDesktop/TelegramWidgetHelper
+%endif
 
 %check
 appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.telegram.desktop.metainfo.xml
