@@ -7,4 +7,4 @@
 +    -ljpeg -lvpx -lopenh264
  )
  
- if (TARGET desktop-app::external_tdesktop_rust)
+ if (NOT DESKTOP_APP_DISABLE_SWIFT6)

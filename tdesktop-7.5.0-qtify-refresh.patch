@@ -730,14 +730,14 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/main_window_linux.cp
  namespace Platform {
  namespace {
 diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp b/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp	2026-12-03 20:47:18.037164053 +0100
-+++ b/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp	2026-12-03 20:43:33.343952630 +0100
+--- a/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
 @@ -1,4 +1,3 @@
 -
  /*
  This file is part of Telegram Desktop,
  the official desktop application for the Telegram messaging service.
-@@ -29,134 +28,54 @@
+@@ -33,127 +32,47 @@
  #include <QtCore/QBuffer>
  #include <QtCore/QVersionNumber>
  #include <QtGui/QGuiApplication>
@@ -887,6 +887,12 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 +	return QVariant::fromValue(arg);
  }
  
++// A screen share with sound captures the notification daemon's player.
+ [[nodiscard]] bool ScreenSharingWithAudio() {
+ 	const auto &calls = Core::App().calls();
+ 	const auto call = calls.currentCall();
+@@ -164,11 +83,12 @@
+ 
  } // namespace
  
 -class Manager::Private : public base::has_weak_ptr {
@@ -901,43 +907,47 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
  
  	void showNotification(
  		NotificationInfo &&info,
-@@ -167,393 +86,187 @@
+@@ -179,397 +99,190 @@
  	void clearFromSublist(not_null<Data::SavedSublist*> sublist);
  	void clearFromHistory(not_null<History*> history);
  	void clearFromSession(not_null<Main::Session*> session);
 -	void clearNotification(NotificationId id);
  	void invokeIfNotInhibited(Fn<void()> callback);
  
-+	[[nodiscard]] bool hasCapability(const char *cap) const;
-+
-+private Q_SLOTS:
-+	void onActionInvoked(uint id, const QString &actionKey);
-+	void onNotificationClosed(uint id, uint reason);
-+
- private:
+-private:
 -	struct NotificationData : public base::has_weak_ptr {
 -		std::variant<v::null_t, uint, std::string> id;
 -		rpl::lifetime lifetime;
 -	};
 -	using Notification = std::unique_ptr<NotificationData>;
++	[[nodiscard]] bool hasCapability(const char *cap) const;
++
++private Q_SLOTS:
++	void onActionInvoked(uint id, const QString &actionKey);
++	void onNotificationClosed(uint id, uint reason);
+ 
++private:
 +	void ensureInterface();
 +	void connectSignals();
 +	void refreshServerInfo();
 +	void clearNotificationByDBusId(uint id);
+ 	void playSound(const Media::Audio::LocalSound &sound);
  
  	const not_null<Manager*> _manager;
 -	Gio::Application _application;
 -	XdgNotifications::NotificationsProxy _proxy;
 -	XdgNotifications::Notifications _interface;
 -	Media::Audio::LocalDiskCache _sounds;
++	std::unique_ptr<QDBusInterface> _interface;
++	QDBusServiceWatcher _watcher;
++	base::flat_map<ContextId, base::flat_map<MsgId, uint>> _notifications;
+ 	std::unique_ptr<Media::Audio::Track> _soundTrack;
+ 	DocumentId _soundTrackId = 0;
 -	base::flat_map<
 -		ContextId,
 -		base::flat_map<MsgId, Notification>> _notifications;
 -	rpl::lifetime _lifetime;
 -
-+	std::unique_ptr<QDBusInterface> _interface;
-+	QDBusServiceWatcher _watcher;
-+	base::flat_map<ContextId, base::flat_map<MsgId, uint>> _notifications;
 +	QStringList _capabilities;
 +	bool _inhibited = false;
  };
@@ -1180,8 +1190,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -					dictToNotificationId(GLib::VariantDict::new_(parameter)));
 -			});
 -		});
-+Manager::Private::~Private() = default;
- 
+-
 -		auto markAsRead = Gio::SimpleAction::new_(
 -			"notification-mark-as-read",
 -			notificationIdVariantType);
@@ -1209,7 +1218,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -		_lifetime.add([=]() mutable {
 -			actionMap.remove_action("notification-action");
 -		});
--
++Manager::Private::~Private() = default;
+ 
 -		customAction.signal_activate().connect([=](
 -				Gio::SimpleAction,
 -				GLib::Variant parameter) {
@@ -1444,7 +1454,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
  	const auto peer = info.peer;
  	const auto options = info.options;
  	const auto key = ContextId{
-@@ -562,358 +275,222 @@
+@@ -578,368 +291,178 @@
  		.topicRootId = info.topicRootId,
  		.monoforumPeerId = info.monoforumPeerId,
  	};
@@ -1458,6 +1468,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -
 -	std::vector<gi::cstring> actions;
 -	auto hints = GLib::VariantDict::new_();
+-	auto sound = std::optional<Media::Audio::LocalSound>();
 -	if (notification) {
 -		notification.set_body(info.subtitle.isEmpty()
 -			? info.message.toStdString()
@@ -1562,7 +1573,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -				action.text.toStdString(),
 -				"app.notification-action",
 -				target.end());
--		}
++			actions << action.id << action.text;
+ 		}
 -	} else {
 -		if (HasCapability("actions")) {
 -			actions.push_back("default");
@@ -1598,23 +1610,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -		}
 -
 -		if (HasCapability("sound")) {
--			const auto sound = info.sound
+-			sound = info.sound
 -				? info.sound()
 -				: Media::Audio::LocalSound();
--
--			const auto path = sound
--				? _sounds.path(sound).toStdString()
--				: std::string();
--
--			if (!path.empty()) {
--				hints.insert_value(
--					"sound-file",
--					GLib::Variant::new_string(path));
--			} else {
--				hints.insert_value(
--					"suppress-sound",
--					GLib::Variant::new_boolean(true));
--			}
 -		}
 -
 -		if (HasCapability("x-canonical-append")) {
@@ -1667,10 +1665,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -					true,
 -					[image] {}),
 -			}));
-+			actions << action.id << action.text;
- 		}
- 	}
- 
+-		}
+-	}
+-
 -	const auto &data
 -		= _notifications[key][info.itemId]
 -			= std::make_unique<NotificationData>();
@@ -1681,6 +1678,41 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -			_interface.call_close_notification(id, nullptr);
 -		}, [](v::null_t) {});
 -	});
++	}
+ 
+-	if (notification) {
+-		const auto id = Gio::dbus_generate_guid();
+-		data->id = id;
+-		_application.send_notification(id, notification);
+-	} else {
+-		// work around snap's activation restriction
+-		const auto weak = base::make_weak(data);
+-		StartServiceAsync(
+-			_proxy.get_connection(),
+-			crl::guard(weak, [=]() mutable {
+-				if (sound) {
+-					// A screen share with sound captures the service's player.
+-					const auto local = *sound && ScreenSharingWithAudio();
+-					if (local) {
+-						invokeIfNotInhibited([=] {
+-							playSound(*sound);
+-						});
+-					}
+-
+-					const auto path = (*sound && !local)
+-						? _sounds.path(*sound).toStdString()
+-						: std::string();
+-
+-					if (!path.empty()) {
+-						hints.insert_value(
+-							"sound-file",
+-							GLib::Variant::new_string(path));
+-					} else {
+-						hints.insert_value(
+-							"suppress-sound",
+-							GLib::Variant::new_boolean(true));
+-					}
+-				}
 +	QVariantMap hints;
 +	hints.insert(u"desktop-entry"_q, QGuiApplication::desktopFileName());
 +	hints.insert(u"urgency"_q, 1);
@@ -1689,10 +1721,25 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 +	if (hasCapability("action-icons") && info.actions.empty()) {
 +		hints.insert(u"action-icons"_q, true);
 +	}
-+	if (hasCapability("suppress-sound") || hasCapability("sound")) {
-+		// Let the DE decide; avoid forcing a sound path.
++	// Let the desktop play its own sound, except while a screen share is
++	// capturing that player. Then play Telegram's sound locally and ask
++	// the daemon to stay quiet.
++	if (ScreenSharingWithAudio()) {
++		if (info.sound) {
++			const auto sound = info.sound();
++			if (sound) {
++				invokeIfNotInhibited([=] {
++					playSound(sound);
++				});
++			}
++		}
++		if (hasCapability("suppress-sound")) {
++			hints.insert(u"suppress-sound"_q, true);
++		}
 +	}
-+
+ 
+-				const auto hasImage = !imageKey.empty()
+-					&& hints.lookup_value(imageKey);
 +	const auto userpic = Window::Notifications::GenerateUserpic(
 +		peer,
 +		userpicView);
@@ -1714,21 +1761,6 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 +		hints,
 +		-1);
  
--	if (notification) {
--		const auto id = Gio::dbus_generate_guid();
--		data->id = id;
--		_application.send_notification(id, notification);
-+	if (reply.isValid()) {
-+		_notifications[key][msgId] = reply.value();
- 	} else {
--		// work around snap's activation restriction
--		const auto weak = base::make_weak(data);
--		StartServiceAsync(
--			_proxy.get_connection(),
--			crl::guard(weak, [=]() mutable {
--				const auto hasImage = !imageKey.empty()
--					&& hints.lookup_value(imageKey);
--
 -				const auto callbackWrap = gi::unwrap(
 -					Gio::AsyncReadyCallback(
 -						crl::guard(this, [=](
@@ -1794,6 +1826,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -					&callbackWrap->wrapper,
 -					callbackWrap);
 -			}));
++	if (reply.isValid()) {
++		_notifications[key][msgId] = reply.value();
++	} else {
 +		LOG(("Native Notification Error: %1").arg(reply.error().message()));
  	}
  }
@@ -1896,6 +1931,21 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 -	});
 -	while (i != _notifications.cend() && i->first.sessionId == sessionId) {
 -		i = _notifications.erase(i);
+-	}
+-}
+-
+-void Manager::Private::clearNotification(NotificationId id) {
+-	auto i = _notifications.find(id.contextId);
+-	if (i != _notifications.cend()
+-			&& i->second.remove(id.msgId)
+-			&& i->second.empty()) {
+-		_notifications.erase(i);
+-	}
+-}
+-
+-void Manager::Private::invokeIfNotInhibited(Fn<void()> callback) {
+-	if (!_interface.get_inhibited()) {
+-		callback();
 +	const auto sid = session->uniqueId();
 +	for (auto it = _notifications.begin(); it != _notifications.end(); ) {
 +		if (it->first.sessionId == sid) {
@@ -1911,12 +1961,10 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
  	}
  }
  
--void Manager::Private::clearNotification(NotificationId id) {
--	auto i = _notifications.find(id.contextId);
--	if (i != _notifications.cend()
--			&& i->second.remove(id.msgId)
--			&& i->second.empty()) {
--		_notifications.erase(i);
+@@ -954,6 +477,62 @@
+ 	_soundTrack->playOnce(1.);
+ }
+ 
 +void Manager::Private::invokeIfNotInhibited(Fn<void()> callback) {
 +	// Refresh inhibit state lazily (Plasma exposes Inhibited).
 +	if (_interface && _interface->isValid()) {
@@ -1927,12 +1975,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 +	}
 +	if (!_inhibited) {
 +		callback();
- 	}
- }
- 
--void Manager::Private::invokeIfNotInhibited(Fn<void()> callback) {
--	if (!_interface.get_inhibited()) {
--		callback();
++	}
++}
++
 +bool SkipToastForCustom() {
 +	return false;
 +}
@@ -1970,13 +2015,15 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
 +void Create(Window::Notifications::System *system) {
 +	if (!Supported()) {
 +		return;
- 	}
++	}
 +	system->setManager([=] {
 +		return std::make_unique<Manager>(system);
 +	});
- }
- 
++}
++
  Manager::Manager(not_null<Window::Notifications::System*> system)
+ : NativeManager(system)
+ , _private(std::make_unique<Private>(this)) {
 diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/SourceFiles/platform/linux/specific_linux.cpp
 --- a/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-03 20:47:18.038016533 +0100
 +++ b/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-03 20:45:29.163642630 +0100

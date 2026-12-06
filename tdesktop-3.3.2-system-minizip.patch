@@ -23,10 +23,9 @@ diff --git a/Telegram/cmake/td_ui.cmake b/Telegram/cmake/td_ui.cmake
 diff --git a/cmake/external/CMakeLists.txt b/cmake/external/CMakeLists.txt
 --- a/cmake/external/CMakeLists.txt
 +++ b/cmake/external/CMakeLists.txt
-@@ -38,7 +38,6 @@
+@@ -36,6 +36,5 @@
  add_checked_subdirectory(kcoreaddons)
  add_checked_subdirectory(lz4)
- add_checked_subdirectory(microtex)
 -add_checked_subdirectory(minizip)
  add_checked_subdirectory(openal)
  add_checked_subdirectory(openh264)
