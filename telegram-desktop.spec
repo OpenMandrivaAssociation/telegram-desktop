@@ -78,7 +78,7 @@ Source1: twidget-7.4.7-rust-vendor.tar.xz
 Requires: hicolor-icon-theme
 
 # 7.5 needs tinyasr.h, tinylid.h and the wallet APIs from tdesktop-rust 7.5.
-BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.0
+BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.1
 # 7.5 builds TelegramWidgetHelper from twidget. The workspace asks for rust 1.96.
 BuildRequires: cargo >= 1.96
 
