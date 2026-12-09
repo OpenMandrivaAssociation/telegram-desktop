@@ -51,7 +51,7 @@
 Name: telegram-desktop
 # before every upgrade
 # try to up tg_owt project first
-Version:	7.5.1
+Version:	7.5.2
 Release:	1
 Group:	Networking/Instant Messenger
 
@@ -71,14 +71,14 @@ Summary: Telegram Desktop official messaging app
 # use the package-source.sh script in this repository.
 Source0: https://github.com/telegramdesktop/tdesktop/releases/download/v%{version}/%{appname}-%{version}%{tarsuffix}.tar.gz
 # cargo vendor of Telegram/ThirdParty/twidget/rust.
-# 7.5.1 Cargo.lock and Cargo.toml match 7.4.7, so this tarball is reused.
+# 7.5.2 Cargo.lock and Cargo.toml match 7.4.7, so this tarball is reused.
 # The build has no network.
 Source1: twidget-7.4.7-rust-vendor.tar.xz
 
 Requires: hicolor-icon-theme
 
 # 7.5 needs tinyasr.h, tinylid.h and the wallet APIs from tdesktop-rust 7.5.
-BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.1
+BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.2
 # 7.5 builds TelegramWidgetHelper from twidget. The workspace asks for rust 1.96.
 BuildRequires: cargo >= 1.96
 

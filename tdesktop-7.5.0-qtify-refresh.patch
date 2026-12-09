@@ -2024,9 +2024,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
  Manager::Manager(not_null<Window::Notifications::System*> system)
  : NativeManager(system)
  , _private(std::make_unique<Private>(this)) {
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/SourceFiles/platform/linux/specific_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-03 20:47:18.038016533 +0100
-+++ b/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-03 20:45:29.163642630 +0100
+diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/SourceFiles/platform/linux/specific_linux.cpp
+--- a/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-09 07:55:40.784626067 +0100
++++ b/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-09 07:55:40.784762319 +0100
 @@ -11,39 +11,40 @@
  #include "base/random.h"
  #include "base/platform/base_platform_info.h"
@@ -2580,7 +2580,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  		return;
  	}
  
-@@ -493,103 +182,7 @@
+@@ -493,105 +182,7 @@
  		QStandardPaths::ApplicationsLocation) + '/';
  
  	GenerateDesktopFile(applicationsPath);
@@ -2609,13 +2609,15 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
 -	};
 -
 -	for (const auto &icon : monochromeIcons) {
+-		const auto target = symbolicIcons
+-			+ ApplicationIconName()
+-			+ (!icon.isEmpty() ? u"-"_q + icon : QString())
+-			+ u"-symbolic.svg"_q;
+-		QFile::remove(target);
 -		QFile::copy(
 -			u":/gui/icons/tray/monochrome%1.svg"_q.arg(
 -				!icon.isEmpty() ? u"_"_q + icon : QString()),
--			symbolicIcons
--				+ ApplicationIconName()
--				+ (!icon.isEmpty() ? u"-"_q + icon : QString())
--				+ u"-symbolic.svg"_q);
+-			target);
 -	}
 -
 -	QProcess::execute("update-desktop-database", {
@@ -2685,7 +2687,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  }
  
  [[nodiscard]] QByteArray ReadCpuFile(const QString &path) {
-@@ -652,13 +245,18 @@
+@@ -654,13 +245,18 @@
  
  #if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
  std::optional<bool> IsDarkMode() {
@@ -2709,7 +2711,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  }
  #endif // Qt < 6.5.0
  
-@@ -668,7 +266,7 @@
+@@ -670,7 +266,7 @@
  
  void AutostartToggle(bool enabled, Fn<void(bool)> done) {
  	if (KSandbox::isFlatpak()) {
@@ -2718,7 +2720,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  		return;
  	}
  
-@@ -676,23 +274,21 @@
+@@ -678,23 +274,21 @@
  		const auto autostart = QStandardPaths::writableLocation(
  			QStandardPaths::GenericConfigLocation)
  			+ u"/autostart/"_q;
@@ -2744,7 +2746,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  	}
  }
  
-@@ -705,13 +301,15 @@
+@@ -707,13 +301,15 @@
  }
  
  bool SkipTaskbarSupported() {
@@ -2762,7 +2764,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  }
  
  QString ExecutablePathForShortcuts() {
-@@ -732,7 +330,6 @@
+@@ -734,7 +330,6 @@
  
  QString psAppDataPath() {
  	// Previously we used ~/.TelegramDesktop, so look there first.
@@ -2770,7 +2772,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  	auto home = QDir::homePath();
  	if (!home.isEmpty()) {
  		auto oldPath = home + u"/.TelegramDesktop/"_q;
-@@ -743,8 +340,8 @@
+@@ -745,8 +340,8 @@
  			return oldPath;
  		}
  	}
@@ -2781,7 +2783,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  }
  
  void psDoCleanup() {
-@@ -804,14 +401,7 @@
+@@ -806,14 +401,7 @@
  		"PULSE_PROP_application.icon_name",
  		ApplicationIconName().toUtf8());
  
@@ -2797,7 +2799,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  	InstallLauncher();
  }
  
-@@ -854,23 +444,10 @@
+@@ -856,23 +444,10 @@
  		add("pavucontrol");
  		add("alsamixergui");
  		return ranges::any_of(options, [](const Command &command) {
@@ -2825,7 +2827,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  		});
  	}
  	return true;
-@@ -900,7 +477,7 @@
+@@ -902,7 +477,7 @@
  	static const auto Result = KSandbox::isSnap()
  		? u"snap.%1."_q.arg(qEnvironmentVariable("SNAP_INSTANCE_NAME"))
  		: QGuiApplication::desktopFileName().remove(
@@ -2834,7 +2836,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  	return Result;
  }
  
-@@ -964,26 +541,12 @@
+@@ -966,26 +541,12 @@
  }
  
  void LaunchMaps(const Data::LocationPoint &point, Fn<void()> fail) {
@@ -2867,7 +2869,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b
  }
  
  namespace ThirdParty {
-@@ -992,7 +555,6 @@
+@@ -994,7 +555,6 @@
  }
  
  } // namespace ThirdParty
@@ -4591,9 +4593,9 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_xdp_uti
  	~SettingWatcher();
  
  private:
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-03 20:47:18.041906800 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-03 20:45:29.163179955 +0100
+diff -u a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp
+--- a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-09 07:51:39.681479900 +0100
++++ b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-09 07:51:39.681616172 +0100
 @@ -4,174 +4,66 @@
  // For license and copyright information please follow this link:
  // https://github.com/desktop-app/legal/blob/master/LEGAL
@@ -4704,21 +4706,21 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_power_save_bl
 -							res,
 -							nullptr);
 -
--						auto request = _request; // take a ref
--						const auto weak = make_weak(this);
--						const auto signalId = std::make_shared<ulong>();
--						*signalId = _request.signal_response().connect([=](
--								XdpRequest::Request,
--								guint,
--								GLib::Variant) mutable {
--							if (!weak) {
--								request.call_close(nullptr);
--							}
--							request.disconnect(*signalId);
--						});
--
 -						XDP::ParentWindowID(crl::guard(this, [=](
 -								std::string parentWindowId) mutable {
+-							auto request = _request; // take a ref
+-							const auto weak = make_weak(this);
+-							const auto signalId = std::make_shared<ulong>();
+-							*signalId = request.signal_response().connect([=](
+-									XdpRequest::Request,
+-									guint,
+-									GLib::Variant) mutable {
+-								if (!weak) {
+-									request.call_close(nullptr);
+-								}
+-								request.disconnect(*signalId);
+-							});
+-
 -							XdpInhibit::Inhibit(proxy).call_inhibit(
 -								parentWindowId,
 -								flags,
