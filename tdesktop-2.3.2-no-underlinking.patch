@@ -1,10 +1,10 @@
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -126,6 +126,7 @@
+@@ -133,6 +133,7 @@
      desktop-app::external_wallet_engine
      desktop-app::external_xxhash
      $<$<OR:$<CONFIG:Debug>,$<AND:$<CONFIG:Release>,$<BOOL:${TDESKTOP_RELEASE_TEST_HARNESS}>>>:desktop-app::external_webrtc>
 +    -ljpeg -lvpx -lopenh264
  )
+ nice_target_link_libraries(Telegram PRIVATE tdesktop::td_mac_touchbar)
  
- if (NOT DESKTOP_APP_DISABLE_SWIFT6)

@@ -5106,10 +5106,10 @@ diff -ruN -x '*.orig' a/Telegram/lib_webview/CMakeLists.txt b/Telegram/lib_webvi
  
      webview/platform/win/webview_win.cpp
      webview/platform/win/webview_win.h
-diff -ruN -x '*.orig' a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp
---- a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-03 20:47:18.043575080 +0100
-+++ b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-03 20:43:33.362946988 +0100
-@@ -7,16 +7,797 @@
+diff -u a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp
+--- a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-11 13:43:49.896006879 +0100
++++ b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-11 14:22:12.954826043 +0100
+@@ -7,20 +7,801 @@
  #include "webview/platform/linux/webview_linux.h"
  
  #include "base/random.h"
@@ -5909,8 +5909,13 @@ diff -ruN -x '*.orig' a/Telegram/lib_webview/webview/platform/linux/webview_linu
 +	return true;
  }
  
+ bool KnownVulnerable() {
+-	return WebKitGTK::KnownVulnerable();
++	return false;
+ }
+ 
  bool SupportsEmbedAfterCreate() {
-@@ -28,7 +809,7 @@
+@@ -32,7 +813,7 @@
  }
  
  std::unique_ptr<Interface> CreateInstance(Config config) {
