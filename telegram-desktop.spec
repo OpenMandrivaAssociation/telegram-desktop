@@ -190,7 +190,6 @@ BuildRequires: glib2.0-devel
 %endif
 
 %if %{with clang}
-BuildRequires: clang
 BuildRequires: llvm
 %endif
 
