@@ -1,6 +1,6 @@
 --- a/Telegram/cmake/build_widget_helper_rust.cmake
 +++ b/Telegram/cmake/build_widget_helper_rust.cmake
-@@ -46,7 +46,9 @@
+@@ -46,7 +46,12 @@
  function(build depfile)
      run("${CMAKE_COMMAND}" -E env ${environment}
          # As a static library alone: with the crate's rlib type beside it cargo leaves out link-time optimisation.
@@ -8,6 +8,9 @@
 +        "${HELPER_CARGO}" rustc --release --locked --offline
 +        --config source.crates-io.replace-with=\"vendored-sources\"
 +        --config "source.vendored-sources.directory=\"${HELPER_ROOT}/vendor\""
++        --config "source.\"git+https://github.com/UnigramDev/regress?rev=7c02c03a8a8c2fbddb74c167f15c3875247ebb69\".git=\"https://github.com/UnigramDev/regress\""
++        --config "source.\"git+https://github.com/UnigramDev/regress?rev=7c02c03a8a8c2fbddb74c167f15c3875247ebb69\".rev=\"7c02c03a8a8c2fbddb74c167f15c3875247ebb69\""
++        --config "source.\"git+https://github.com/UnigramDev/regress?rev=7c02c03a8a8c2fbddb74c167f15c3875247ebb69\".replace-with=\"vendored-sources\""
          --package twidget_helper_ffi --lib --crate-type staticlib
          ${ARGN}
          --config profile.release.overflow-checks=true

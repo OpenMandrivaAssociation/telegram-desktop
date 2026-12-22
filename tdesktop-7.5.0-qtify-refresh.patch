@@ -127,9 +127,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/media/system_media_controls_manager
  namespace {
  
 diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cpp b/Telegram/SourceFiles/platform/linux/integration_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/integration_linux.cpp	2026-12-03 20:47:18.036060419 +0100
-+++ b/Telegram/SourceFiles/platform/linux/integration_linux.cpp	2026-12-03 20:43:33.326358538 +0100
-@@ -9,20 +9,21 @@
+--- a/Telegram/SourceFiles/platform/linux/integration_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/integration_linux.cpp
+@@ -9,21 +9,24 @@
  
  #include "platform/platform_integration.h"
  #include "base/platform/base_platform_info.h"
@@ -139,6 +139,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -#if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
 -#include "core/core_settings.h"
 -#endif
+ #include "main/main_domain.h"
 -#include "base/random.h"
  #include "base/qt_connection.h"
  
@@ -152,39 +153,32 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 +#include <QtDBus/QDBusAbstractAdaptor>
 +#include <QtDBus/QDBusConnection>
  
--#include <gio/gio.hpp>
+ #include <gio/gio.hpp>
 -#include <logind/logind.hpp>
 -#include <xdpinhibit/xdpinhibit.hpp>
++
 +#include <memory>
  
  #ifdef __GLIBC__
  #include <malloc.h>
-@@ -31,91 +32,123 @@
- namespace Platform {
+@@ -33,90 +36,132 @@
  namespace {
  
--using namespace gi::repository;
+ using namespace gi::repository;
 -namespace GObject = gi::repository::GObject;
+ 
+-class Application : public Gio::impl::ApplicationImpl {
 +// FreeDesktop Application interface for DBusActivatable sessions
 +// (Plasma / LXQt). Path is / + app-id with '.' -> '/'.
 +// https://specifications.freedesktop.org/desktop-entry-spec/
 +class ApplicationAdaptor final : public QDBusAbstractAdaptor {
 +	Q_OBJECT
 +	Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Application")
- 
--class Application : public Gio::impl::ApplicationImpl {
++
  public:
 -	Application();
 +	explicit ApplicationAdaptor(QObject *parent)
 +	: QDBusAbstractAdaptor(parent) {
-+	}
-+
-+public Q_SLOTS:
-+	void Activate(const QVariantMap &platformData) {
-+		applyPlatformData(platformData);
-+		Core::Sandbox::Instance().customEnterFromEventLoop([] {
-+			Core::App().activate();
-+		});
 +	}
  
 -	void before_emit_(GLib::Variant platformData) noexcept override {
@@ -200,6 +194,14 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -						token.get_string(nullptr).c_str());
 -					break;
 -				}
++public Q_SLOTS:
++	void Activate(const QVariantMap &platformData) {
++		applyPlatformData(platformData);
++		Core::Sandbox::Instance().customEnterFromEventLoop([] {
++			Core::App().activate();
++		});
++	}
++
 +	void Open(const QStringList &uris, const QVariantMap &platformData) {
 +		applyPlatformData(platformData);
 +		Core::Sandbox::Instance().customEnterFromEventLoop([=] {
@@ -272,6 +274,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -	const auto appId = QGuiApplication::desktopFileName().toStdString();
 -	if (Gio::Application::id_is_valid(appId)) {
 -		set_application_id(appId);
+-	}
+-	set_flags(Gio::ApplicationFlags::HANDLES_OPEN_);
 +class ApplicationObject final : public QObject {
 +public:
 +	ApplicationObject() {
@@ -281,7 +285,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 +		if (id.isEmpty()) {
 +			return;
 +		}
-+
+ 
+-	auto actionMap = Gio::ActionMap(*this);
 +		// FreeDesktop: org.telegram.desktop -> /org/telegram/desktop
 +		auto path = u"/"_q + id;
 +		path.replace('.', '/');
@@ -297,16 +302,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 +			LOG(("App Info: D-Bus name %1 already taken "
 +				"(another instance?). Object %2 is exported.").arg(id, path));
 +		}
- 	}
--	set_flags(Gio::ApplicationFlags::HANDLES_OPEN_);
++	}
 +};
- 
--	auto actionMap = Gio::ActionMap(*this);
-+// org.freedesktop.login1.Manager.PrepareForSleep, from the upstream XML
-+// (service org.freedesktop.login1, path /org/freedesktop/login1).
-+// The gboolean is ignored: both sleep and resume notify the app.
-+class SystemSleepWatcher final : public QObject {
-+	Q_OBJECT
  
 -	auto quitAction = Gio::SimpleAction::new_("quit");
 -	quitAction.signal_activate().connect([](
@@ -318,8 +315,22 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -	});
 -	actionMap.add_action(quitAction);
 -}
++// org.freedesktop.login1.Manager.PrepareForSleep, from the upstream XML
++// (service org.freedesktop.login1, path /org/freedesktop/login1).
++// Sleep and resume both notify the app. Resume also rechecks the network,
++// matching the 7.5.4 logind handler this replaces.
++class SystemSleepWatcher final : public QObject {
++	Q_OBJECT
+ 
+-gi::ref_ptr<Application> MakeApplication() {
+-	const auto result = gi::make_ref<Application>();
+-	if (const auto registered = result->register_(); !registered) {
+-		LOG(("App Error: Failed to register: %1").arg(
+-			registered.error().message_().c_str()));
+-		return nullptr;
 +public:
-+	SystemSleepWatcher() {
++	explicit SystemSleepWatcher(Integration *integration)
++	: _integration(integration) {
 +		QDBusConnection::systemBus().connect(
 +			u"org.freedesktop.login1"_q,
 +			u"/org/freedesktop/login1"_q,
@@ -328,24 +339,24 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 +			this,
 +			SLOT(onPrepareForSleep(bool)));
 +	}
- 
--gi::ref_ptr<Application> MakeApplication() {
--	const auto result = gi::make_ref<Application>();
--	if (const auto registered = result->register_(); !registered) {
--		LOG(("App Error: Failed to register: %1").arg(
--			registered.error().message_().c_str()));
--		return nullptr;
++
 +public Q_SLOTS:
-+	void onPrepareForSleep(bool) {
++	void onPrepareForSleep(bool starting) {
 +		Core::App().notifySystemSleep();
++		if (!starting) {
++			_integration->requestConnectionCheck();
++		}
  	}
 -	return result;
 -}
++
++private:
++	Integration *_integration = nullptr;
 +};
  
  class LinuxIntegration final : public Integration, public base::has_weak_ptr {
  public:
-@@ -124,47 +157,25 @@
+@@ -125,19 +170,10 @@
  	void init() override;
  
  private:
@@ -367,8 +378,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
  #ifdef __GLIBC__
  	base::qt_connection _memoryTrim;
  	crl::time _memoryTrimmed = 0;
- #endif // __GLIBC__
--
+@@ -146,28 +182,23 @@
+ 
  };
  
 -LinuxIntegration::LinuxIntegration()
@@ -388,23 +399,26 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
  	LOG(("Icon theme: %1").arg(QIcon::themeName()));
  	LOG(("Fallback icon theme: %1").arg(QIcon::fallbackThemeName()));
  
--	if (!QCoreApplication::eventDispatcher()->inherits(
--		"QEventDispatcherGlib")) {
--		g_warning("Qt is running without GLib event loop integration, "
--			"expect various functionality to not to work.");
--	}
++	// Gio::NetworkMonitor below still needs the GLib event loop.
+ 	if (!QCoreApplication::eventDispatcher()->inherits(
+ 		"QEventDispatcherGlib")) {
+ 		g_warning("Qt is running without GLib event loop integration, "
+ 			"expect various functionality to not to work.");
+ 	}
+ 
 +	// Platform::start() sets desktopFileName before CreateIntegration().
 +	// Export org.freedesktop.Application so DBusActivatable=true works and
 +	// notification / panel activation does not hit
 +	// "No such object path /org/telegram/desktop".
 +	_application = std::make_unique<ApplicationObject>();
- 
++
  #ifdef __GLIBC__
  	_memoryTrim = QObject::connect(
-@@ -181,112 +192,10 @@
- 
- void LinuxIntegration::init() {
- 	initSystemSleep();
+ 		QCoreApplication::eventDispatcher(),
+@@ -199,115 +230,10 @@
+ 			monitor.disconnect(id);
+ 		});
+ 	}, _lifetime);
 -
 -	XdpInhibit::InhibitProxy::new_for_bus(
 -		Gio::BusType::SESSION_,
@@ -452,8 +466,11 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -				return;
 -			}
 -			Logind::Manager(_logindProxy).signal_prepare_for_sleep().connect(
--				crl::guard(this, [](Logind::Manager, gboolean) {
+-				crl::guard(this, [=](Logind::Manager, gboolean start) {
 -					Core::App().notifySystemSleep();
+-					if (!start) {
+-						requestConnectionCheck();
+-					}
 -				}));
 -		}));
 -}
@@ -511,11 +528,11 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
 -					GLib::Variant::new_string(sessionHandleToken))),
 -		}),
 -		nullptr);
-+	_systemSleep = std::make_unique<SystemSleepWatcher>();
++	_systemSleep = std::make_unique<SystemSleepWatcher>(this);
  }
  
  } // namespace
-@@ -296,3 +205,5 @@
+@@ -317,3 +243,5 @@
  }
  
  } // namespace Platform
