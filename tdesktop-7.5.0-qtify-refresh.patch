@@ -1,7 +1,6 @@
-diff -ruN -x '*.orig' a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
---- a/Telegram/CMakeLists.txt	2026-12-03 20:47:18.033338516 +0100
-+++ b/Telegram/CMakeLists.txt	2026-12-03 20:45:29.162172043 +0100
-@@ -101,6 +101,7 @@
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -102,6 +102,7 @@
      tdesktop::td_tde2e
      tdesktop::td_ui
      tdesktop::td_webauthn
@@ -9,10 +8,9 @@ diff -ruN -x '*.orig' a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
      desktop-app::lib_webrtc
      desktop-app::lib_base
      desktop-app::lib_crl
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/SourceFiles/core/update_checker.cpp
---- a/Telegram/SourceFiles/core/update_checker.cpp	2026-12-03 20:47:18.035031667 +0100
-+++ b/Telegram/SourceFiles/core/update_checker.cpp	2026-12-03 20:44:27.260225510 +0100
-@@ -44,10 +44,9 @@
+--- a/Telegram/SourceFiles/core/update_checker.cpp
++++ b/Telegram/SourceFiles/core/update_checker.cpp
+@@ -45,10 +45,9 @@
  #include <ksandbox.h>
  
  #if !defined Q_OS_WIN && !defined Q_OS_MACOS
@@ -25,7 +23,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/
  #elif defined Q_OS_MACOS // !Q_OS_WIN && !Q_OS_MACOS
  #include "platform/mac/update_install_mac.h"
  #else // Q_OS_MACOS
-@@ -108,8 +107,7 @@
+@@ -111,8 +110,7 @@
  using Loader = MTP::AbstractDedicatedLoader;
  
  #if !defined Q_OS_WIN && !defined Q_OS_MACOS
@@ -35,7 +33,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/
  #endif // !Q_OS_WIN && !Q_OS_MACOS
  
  struct BIODeleter {
-@@ -267,36 +265,22 @@
+@@ -274,36 +272,22 @@
  };
  
  #if !defined Q_OS_WIN && !defined Q_OS_MACOS
@@ -81,7 +79,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/
  };
  #endif // !Q_OS_WIN && !Q_OS_MACOS
  
-@@ -1381,6 +1365,7 @@
+@@ -1390,6 +1374,7 @@
  	};
  }
  
@@ -89,7 +87,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/
  #if !defined Q_OS_WIN && !defined Q_OS_MACOS
  FlatpakChecker::FlatpakChecker(bool testing)
  : Checker(testing)
-@@ -1538,6 +1523,7 @@
+@@ -1547,6 +1532,7 @@
  	}
  }
  #endif // !Q_OS_WIN && !Q_OS_MACOS
@@ -97,9 +95,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/
  
  } // namespace
  
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/media/system_media_controls_manager.cpp b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
---- a/Telegram/SourceFiles/media/system_media_controls_manager.cpp	2026-12-03 20:47:18.035637734 +0100
-+++ b/Telegram/SourceFiles/media/system_media_controls_manager.cpp	2026-12-03 20:43:33.325995294 +0100
+--- a/Telegram/SourceFiles/media/system_media_controls_manager.cpp
++++ b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
 @@ -9,6 +9,7 @@
  
  #include "base/platform/base_platform_system_media_controls.h"
@@ -108,7 +105,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/media/system_media_controls_manager
  #include "core/core_settings.h"
  #include "core/version.h"
  #include "data/data_document.h"
-@@ -29,6 +30,17 @@
+@@ -28,6 +29,17 @@
  #include "media/system_media_controls_video.h"
  #include "ui/text/format_song_document_name.h"
  
@@ -126,7 +123,6 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/media/system_media_controls_manager
  namespace Media {
  namespace {
  
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cpp b/Telegram/SourceFiles/platform/linux/integration_linux.cpp
 --- a/Telegram/SourceFiles/platform/linux/integration_linux.cpp
 +++ b/Telegram/SourceFiles/platform/linux/integration_linux.cpp
 @@ -9,21 +9,24 @@
@@ -538,14 +534,9 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/integration_linux.cp
  } // namespace Platform
 +
 +#include "integration_linux.moc"
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b/Telegram/SourceFiles/platform/linux/launcher_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp	2026-12-03 20:47:18.036444934 +0100
-+++ b/Telegram/SourceFiles/platform/linux/launcher_linux.cpp	2026-12-03 20:43:33.326670122 +0100
-@@ -10,11 +10,12 @@
- #include "core/crash_reports.h"
- #include "core/update_checker.h"
- #include "platform/linux/update_install_linux.h"
--#include "webview/platform/linux/webview_linux_webkitgtk.h"
+--- a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/launcher_linux.cpp
+@@ -15,7 +15,9 @@
  
  #include <QtCore/QDateTime>
  #include <QtCore/QFile>
@@ -556,7 +547,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  #include <ksandbox.h>
  
  #include <sys/stat.h>
-@@ -28,12 +29,17 @@
+@@ -29,12 +31,17 @@
  #include <malloc.h>
  #endif // __GLIBC__
  
@@ -577,7 +568,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  
  void ReportLaunchError(const QString &error) {
  	LOG(("Update Error: %1").arg(error));
-@@ -41,8 +47,8 @@
+@@ -42,8 +49,8 @@
  }
  
  [[nodiscard]] bool WriteUpdateLog(
@@ -588,7 +579,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  		bool spawned,
  		int status,
  		const QString &spawnError) {
-@@ -98,12 +104,8 @@
+@@ -99,12 +106,8 @@
  			.arg(status)
  			.arg(spawnError.isEmpty() ? QString() : u", "_q + spawnError)
  			.toUtf8();
@@ -603,20 +594,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  			|| file.write(result) != result.size()
  			|| !file.flush()) {
  			return false;
-@@ -127,12 +129,6 @@
- 	if (const auto result = InstallUpdateIfRequested(arguments())) {
- 		return *result;
- 	}
--	for (auto i = arguments().begin(), e = arguments().end(); i != e; ++i) {
--		if (*i == u"-webviewhelper"_q && std::distance(i, e) > 1) {
--			Webview::WebKitGTK::SetSocketPath((i + 1)->toStdString());
--			return Webview::WebKitGTK::Exec();
--		}
--	}
- 
- 	return Core::Launcher::exec();
- }
-@@ -217,39 +213,28 @@
+@@ -201,39 +204,28 @@
  	Logs::closeMain();
  	CrashReports::Finish();
  
@@ -636,7 +614,17 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
 -		if (!result) {
 -			ReportLaunchError(u"Could not relaunch Telegram: %1"_q.arg(
 -				QString::fromUtf8(error.message_().c_str())));
--		}
++		const auto searchPath = KSandbox::isFlatpak() && _updating;
++		auto args = ToQStringList(argumentsList);
++		if (args.isEmpty()) {
++			ReportLaunchError(u"Could not relaunch Telegram."_q);
++			return false;
++		}
++		const auto program = args.takeFirst();
++		// FILE_AND_ARGV_ZERO: drop the explicit argv[0] copy.
++		if (!searchPath && !args.isEmpty()) {
++			args.removeFirst();
+ 		}
 -		return result;
 -	} else if (!GLib::spawn_sync(
 -			argumentsList,
@@ -653,17 +641,6 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
 -			nullptr) || !g_spawn_check_exit_status(waitStatus, nullptr)) {
 -		ReportLaunchError(u"The ordinary update helper failed (status %1)."_q
 -			.arg(waitStatus));
-+		const auto searchPath = KSandbox::isFlatpak() && _updating;
-+		auto args = ToQStringList(argumentsList);
-+		if (args.isEmpty()) {
-+			ReportLaunchError(u"Could not relaunch Telegram."_q);
-+			return false;
-+		}
-+		const auto program = args.takeFirst();
-+		// FILE_AND_ARGV_ZERO: drop the explicit argv[0] copy.
-+		if (!searchPath && !args.isEmpty()) {
-+			args.removeFirst();
-+		}
 +		if (!QProcess::startDetached(program, args, initialWorkingDir())) {
 +			ReportLaunchError(u"Could not relaunch Telegram."_q);
 +			return false;
@@ -677,7 +654,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  		return relaunchAfterUpdate(false);
  	}
  	return launchUpdater(UpdaterLaunch::JustRelaunch);
-@@ -276,7 +261,9 @@
+@@ -260,7 +252,9 @@
  		return relaunchAfterUpdate(false);
  	}
  	auto command = std::vector<std::string>{
@@ -688,7 +665,7 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  		executable->toStdString(),
  		"-installupdate",
  		package.toStdString(),
-@@ -286,27 +273,26 @@
+@@ -270,27 +264,26 @@
  	}
  	Logs::closeMain();
  	CrashReports::Finish();
@@ -733,9 +710,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/launcher_linux.cpp b
  	if (!installed) {
  		ReportLaunchError(u"Protected update failed (wait status %1): %2"_q
  			.arg(status)
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/main_window_linux.cpp b/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/main_window_linux.cpp	2026-12-03 20:47:18.036794508 +0100
-+++ b/Telegram/SourceFiles/platform/linux/main_window_linux.cpp	2026-12-03 20:43:33.326973866 +0100
+--- a/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/main_window_linux.cpp
 @@ -38,7 +38,8 @@
  #include <QtWidgets/QLineEdit>
  #include <QtWidgets/QTextEdit>
@@ -746,7 +722,6 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/main_window_linux.cp
  
  namespace Platform {
  namespace {
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp b/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
 --- a/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
 +++ b/Telegram/SourceFiles/platform/linux/notifications_manager_linux.cpp
 @@ -1,4 +1,3 @@
@@ -2041,44 +2016,46 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/notifications_manage
  Manager::Manager(not_null<Window::Notifications::System*> system)
  : NativeManager(system)
  , _private(std::make_unique<Private>(this)) {
-diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/SourceFiles/platform/linux/specific_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-09 07:55:40.784626067 +0100
-+++ b/Telegram/SourceFiles/platform/linux/specific_linux.cpp	2026-12-09 07:55:40.784762319 +0100
-@@ -11,39 +11,40 @@
- #include "base/random.h"
- #include "base/platform/base_platform_info.h"
+--- a/Telegram/SourceFiles/platform/linux/specific_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/specific_linux.cpp
+@@ -7,39 +7,41 @@
+ */
+ #include "platform/linux/specific_linux.h"
+ 
+-#include "base/platform/linux/base_linux_app_launch_context.h"
  #include "base/platform/linux/base_linux_dbus_utilities.h"
 -#include "base/platform/linux/base_linux_xcb_utilities.h"
  #include "base/platform/linux/base_linux_xdp_utilities.h"
--#include "base/platform/linux/base_linux_app_launch_context.h"
+ #include "base/platform/base_platform_info.h"
  #include "base/platform/base_platform_process.h"
- #include "lang/lang_keys.h"
-+#include "mainwindow.h"
-+#include "storage/localstorage.h"
- #include "core/launcher.h"
- #include "core/sandbox.h"
+ #include "base/openssl_help.h"
+ #include "base/random.h"
  #include "core/application.h"
 +#include "core/core_settings.h"
+ #include "core/launcher.h"
+ #include "core/sandbox.h"
  #include "core/update_checker.h"
  #include "core/version.h"
  #include "data/data_location.h"
+ #include "lang/lang_keys.h"
++#include "mainwindow.h"
  #include "platform/linux/widget_helper_linux.h"
- #include "window/window_controller.h"
 -#include "webview/platform/linux/webview_linux_webkitgtk.h"
++#include "storage/localstorage.h"
+ #include "window/window_controller.h"
 +#ifndef DESKTOP_APP_DISABLE_X11_INTEGRATION
 +#include "base/platform/linux/base_linux_xcb_utilities.h"
 +#endif // !DESKTOP_APP_DISABLE_X11_INTEGRATION
  
++#include <QtCore/QDir>
++#include <QtCore/QFile>
+ #include <QtCore/QProcess>
+ #include <QtCore/QStandardPaths>
++#include <QtCore/QTextStream>
+ #include <QtGui/QDesktopServices>
++#include <QtGui/QWindow>
  #include <QtWidgets/QApplication>
  #include <QtWidgets/QSystemTrayIcon>
--#include <QtGui/QDesktopServices>
- #include <QtCore/QStandardPaths>
- #include <QtCore/QProcess>
-+#include <QtCore/QFile>
-+#include <QtCore/QTextStream>
-+#include <QtCore/QDir>
-+#include <QtGui/QDesktopServices>
-+#include <QtGui/QWindow>
  
  #include <kshell.h>
  #include <ksandbox.h>
@@ -2091,11 +2068,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  #include <sys/socket.h>
  #include <sys/stat.h>
  #include <sys/types.h>
--#include <sys/un.h>
- #include <cstdlib>
- #include <unistd.h>
- #include <dirent.h>
-@@ -51,186 +52,47 @@
+@@ -51,186 +53,47 @@
  
  namespace {
  
@@ -2318,7 +2291,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  
  bool GenerateDesktopFile(
-@@ -244,115 +106,52 @@
+@@ -244,115 +107,52 @@
  	}
  
  	DEBUG_LOG(("App Info: placing .desktop file to %1").arg(targetPath));
@@ -2341,15 +2314,12 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
 -	}();
 -
 -	if (sourceText.empty()) {
-+	auto file = QFile(targetFile);
-+	if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
- 		if (!silent) {
+-		if (!silent) {
 -			LOG(("App Error: Could not open '%1' for read").arg(sourceFile));
-+			LOG(("App Error: Could not open '%1' for write").arg(targetFile));
- 		}
- 		return false;
- 	}
- 
+-		}
+-		return false;
+-	}
+-
 -	auto target = GLib::KeyFile::new_();
 -	const auto loaded = target.load_from_data(
 -		sourceText,
@@ -2358,12 +2328,15 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
 -			| GLib::KeyFileFlags::KEEP_TRANSLATIONS_);
 -
 -	if (!loaded) {
--		if (!silent) {
++	auto file = QFile(targetFile);
++	if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+ 		if (!silent) {
 -			LOG(("App Error: %1").arg(loaded.error().message_().c_str()));
--		}
--		return false;
--	}
--
++			LOG(("App Error: Could not open '%1' for write").arg(targetFile));
+ 		}
+ 		return false;
+ 	}
+ 
 -	for (const auto &group : target.get_groups(nullptr)) {
 -		if (onlyMainGroup && group != "Desktop Entry") {
 -			const auto removed = target.remove_group(group);
@@ -2469,7 +2442,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  
  	QFile::setPermissions(
  		targetFile,
-@@ -365,115 +164,8 @@
+@@ -365,115 +165,8 @@
  		DEBUG_LOG(("App Info: removing old .desktop files"));
  		QFile::remove(u"%1telegram.desktop"_q.arg(targetPath));
  		QFile::remove(u"%1telegramdesktop.desktop"_q.arg(targetPath));
@@ -2514,8 +2487,8 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
 -	const auto executable = ExecutablePathForShortcuts();
 -	if (executable.isEmpty()) {
 -		return false;
- 	}
- 
+-	}
+-
 -	const auto targetPath = QStandardPaths::writableLocation(
 -		QStandardPaths::GenericDataLocation) + u"/dbus-1/services/"_q;
 -
@@ -2551,8 +2524,8 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
 -			LOG(("App Error: %1").arg(saved.error().message_().c_str()));
 -		}
 -		return false;
--	}
--
+ 	}
+ 
 -	if (!Core::UpdaterDisabled()
 -			&& !Core::Launcher::Instance().customWorkingDir()) {
 -		DEBUG_LOG(("App Info: removing old D-Bus service files"));
@@ -2585,7 +2558,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  	return true;
  }
  
-@@ -482,10 +174,7 @@
+@@ -482,10 +175,7 @@
  		"DESKTOPINTEGRATION");
  
  	// don't update desktop file for alpha version or if updater is disabled
@@ -2597,7 +2570,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  		return;
  	}
  
-@@ -493,105 +182,7 @@
+@@ -493,105 +183,7 @@
  		QStandardPaths::ApplicationsLocation) + '/';
  
  	GenerateDesktopFile(applicationsPath);
@@ -2704,7 +2677,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  
  [[nodiscard]] QByteArray ReadCpuFile(const QString &path) {
-@@ -654,13 +245,18 @@
+@@ -654,13 +246,18 @@
  
  #if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
  std::optional<bool> IsDarkMode() {
@@ -2728,7 +2701,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  #endif // Qt < 6.5.0
  
-@@ -670,7 +266,7 @@
+@@ -670,7 +267,7 @@
  
  void AutostartToggle(bool enabled, Fn<void(bool)> done) {
  	if (KSandbox::isFlatpak()) {
@@ -2737,7 +2710,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  		return;
  	}
  
-@@ -678,23 +274,21 @@
+@@ -678,23 +275,21 @@
  		const auto autostart = QStandardPaths::writableLocation(
  			QStandardPaths::GenericConfigLocation)
  			+ u"/autostart/"_q;
@@ -2763,7 +2736,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  	}
  }
  
-@@ -707,13 +301,15 @@
+@@ -707,13 +302,15 @@
  }
  
  bool SkipTaskbarSupported() {
@@ -2781,7 +2754,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  
  QString ExecutablePathForShortcuts() {
-@@ -734,7 +330,6 @@
+@@ -734,7 +331,6 @@
  
  QString psAppDataPath() {
  	// Previously we used ~/.TelegramDesktop, so look there first.
@@ -2789,7 +2762,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  	auto home = QDir::homePath();
  	if (!home.isEmpty()) {
  		auto oldPath = home + u"/.TelegramDesktop/"_q;
-@@ -745,8 +340,8 @@
+@@ -745,8 +341,8 @@
  			return oldPath;
  		}
  	}
@@ -2800,7 +2773,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  
  void psDoCleanup() {
-@@ -806,14 +401,7 @@
+@@ -806,14 +402,7 @@
  		"PULSE_PROP_application.icon_name",
  		ApplicationIconName().toUtf8());
  
@@ -2816,7 +2789,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  	InstallLauncher();
  }
  
-@@ -856,23 +444,10 @@
+@@ -856,23 +445,10 @@
  		add("pavucontrol");
  		add("alsamixergui");
  		return ranges::any_of(options, [](const Command &command) {
@@ -2844,7 +2817,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  		});
  	}
  	return true;
-@@ -902,7 +477,7 @@
+@@ -902,7 +478,7 @@
  	static const auto Result = KSandbox::isSnap()
  		? u"snap.%1."_q.arg(qEnvironmentVariable("SNAP_INSTANCE_NAME"))
  		: QGuiApplication::desktopFileName().remove(
@@ -2853,7 +2826,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  	return Result;
  }
  
-@@ -966,26 +541,12 @@
+@@ -966,26 +542,12 @@
  }
  
  void LaunchMaps(const Data::LocationPoint &point, Fn<void()> fail) {
@@ -2886,7 +2859,7 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  }
  
  namespace ThirdParty {
-@@ -994,7 +555,6 @@
+@@ -994,7 +556,6 @@
  }
  
  } // namespace ThirdParty
@@ -2894,9 +2867,8 @@ diff -u a/Telegram/SourceFiles/platform/linux/specific_linux.cpp b/Telegram/Sour
  } // namespace Platform
  
  void psSendToMenu(bool send, bool silent) {
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/tray_linux.cpp b/Telegram/SourceFiles/platform/linux/tray_linux.cpp
---- a/Telegram/SourceFiles/platform/linux/tray_linux.cpp	2026-12-03 20:47:18.038515859 +0100
-+++ b/Telegram/SourceFiles/platform/linux/tray_linux.cpp	2026-12-03 20:43:33.334664628 +0100
+--- a/Telegram/SourceFiles/platform/linux/tray_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/tray_linux.cpp
 @@ -23,12 +23,11 @@
  #include <QtWidgets/QMenu>
  #include <QtWidgets/QSystemTrayIcon>
@@ -2947,9 +2919,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/platform/linux/tray_linux.cpp b/Tel
  }
  
  void Tray::createIcon() {
-diff -ruN -x '*.orig' a/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp b/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp
---- a/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp	2026-12-03 20:47:18.038941994 +0100
-+++ b/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp	2026-12-03 20:43:33.344104192 +0100
+--- a/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp
++++ b/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp
 @@ -11,8 +11,15 @@
  #include "webauthn/cable_core.h"
  #include "webauthn/cable_scanner.h"
@@ -3522,9 +3493,8 @@ diff -ruN -x '*.orig' a/Telegram/SourceFiles/webauthn/cable_scanner_linux.cpp b/
  
  } // namespace
  
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp b/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp	2026-12-03 20:47:18.040041287 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp	2026-12-03 20:45:29.162793210 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_file_utilities_linux.cpp
 @@ -7,17 +7,18 @@
  #include "base/platform/linux/base_file_utilities_linux.h"
  
@@ -3752,9 +3722,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_file_utilitie
  		const auto fname = path + '/' + p->d_name;
  		const auto encoded = QFile::encodeName(fname);
  		struct stat statbuf;
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp b/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp	2026-12-03 20:47:18.040350561 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp	2026-12-03 20:43:33.328783118 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_global_shortcuts_linux.cpp
 @@ -15,6 +15,15 @@
  
  #include <QKeySequence>
@@ -3908,9 +3877,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_global_shortc
  	}
  
  	return false;
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp b/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp	2026-12-03 20:47:18.040663475 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp	2026-12-03 20:43:33.347799346 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_last_input_linux.cpp
 @@ -11,39 +11,39 @@
  
  #include <sys/uio.h>
@@ -4005,9 +3973,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_last_input_li
  }
  
  } // namespace
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp
---- a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp	2026-12-03 20:47:18.040954788 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp	2026-12-03 20:43:33.335054353 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.cpp
 @@ -6,145 +6,107 @@
  //
  #include "base/platform/linux/base_linux_dbus_utilities.h"
@@ -4231,9 +4198,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_dbus_ut
  }
  
  ServiceWatcher::~ServiceWatcher() = default;
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h
---- a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h	2026-12-03 20:47:18.041211062 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h	2026-12-03 20:43:33.335331286 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h
++++ b/Telegram/lib_base/base/platform/linux/base_linux_dbus_utilities.h
 @@ -9,7 +9,10 @@
  #include "base/expected.h"
  #include "base/weak_ptr.h"
@@ -4276,9 +4242,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_dbus_ut
  		const std::string &service,
  		Fn<void(
  			const std::string &,
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp
---- a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp	2026-12-03 20:47:18.041341453 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp	2026-12-03 20:44:27.620247304 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.cpp
 @@ -8,10 +8,14 @@
  
  #include "base/platform/base_platform_info.h"
@@ -4461,9 +4426,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_xdp_uti
  } // namespace base::Platform::XDP
 +
 +#include "base_linux_xdp_utilities.moc"
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h
---- a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h	2026-12-03 20:47:18.041629987 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h	2026-12-03 20:44:27.621826584 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h
++++ b/Telegram/lib_base/base/platform/linux/base_linux_xdp_utilities.h
 @@ -9,11 +9,7 @@
  #include "base/expected.h"
  #include "base/weak_ptr.h"
@@ -4610,9 +4574,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_linux_xdp_uti
  	~SettingWatcher();
  
  private:
-diff -u a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-09 07:51:39.681479900 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp	2026-12-09 07:51:39.681616172 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cpp
 @@ -4,174 +4,66 @@
  // For license and copyright information please follow this link:
  // https://github.com/desktop-app/legal/blob/master/LEGAL
@@ -4871,9 +4834,8 @@ diff -u a/Telegram/lib_base/base/platform/linux/base_power_save_blocker_linux.cp
  		}
  	});
  }
-diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp b/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp
---- a/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp	2026-12-03 20:47:18.042198753 +0100
-+++ b/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp	2026-12-03 20:43:33.336151526 +0100
+--- a/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp
++++ b/Telegram/lib_base/base/platform/linux/base_screen_reader_state_linux.cpp
 @@ -8,24 +8,15 @@
  
  #include "base/platform/linux/base_linux_dbus_utilities.h"
@@ -5071,9 +5033,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_base/base/platform/linux/base_screen_reader
  	}
  }
  
-diff -ruN -x '*.orig' a/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp b/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp
---- a/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp	2026-12-03 20:47:18.042674349 +0100
-+++ b/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp	2026-12-03 20:43:33.336427019 +0100
+--- a/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp
++++ b/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux.cpp
 @@ -128,7 +128,7 @@
  	const auto string = [](const char *group, const char *key) {
  		auto value = base::Platform::XDP::ReadSetting(group, key);
@@ -5092,9 +5053,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_ui/ui/platform/linux/ui_font_settings_linux
  			if (IsFontKey(group, key)) {
  				changed();
  			}
-diff -ruN -x '*.orig' a/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp b/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp
---- a/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp	2026-12-03 20:47:18.042941272 +0100
-+++ b/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp	2026-12-03 20:43:33.336713882 +0100
+--- a/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp
++++ b/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.cpp
 @@ -109,8 +109,7 @@
  			return std::nullopt;
  		}
@@ -5105,9 +5065,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_ui/ui/platform/linux/ui_window_title_linux.
  	}();
  
  	if (portalResult.has_value()) {
-diff -ruN -x '*.orig' a/Telegram/lib_webview/CMakeLists.txt b/Telegram/lib_webview/CMakeLists.txt
---- a/Telegram/lib_webview/CMakeLists.txt	2026-12-03 20:47:18.043197666 +0100
-+++ b/Telegram/lib_webview/CMakeLists.txt	2026-12-03 20:43:33.330746251 +0100
+--- a/Telegram/lib_webview/CMakeLists.txt
++++ b/Telegram/lib_webview/CMakeLists.txt
 @@ -27,14 +27,6 @@
  
      webview/platform/linux/webview_linux.h
@@ -5123,9 +5082,8 @@ diff -ruN -x '*.orig' a/Telegram/lib_webview/CMakeLists.txt b/Telegram/lib_webvi
  
      webview/platform/win/webview_win.cpp
      webview/platform/win/webview_win.h
-diff -u a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp
---- a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-11 13:43:49.896006879 +0100
-+++ b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp	2026-12-11 14:22:12.954826043 +0100
+--- a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp
++++ b/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp
 @@ -7,20 +7,801 @@
  #include "webview/platform/linux/webview_linux.h"
  
@@ -5941,9 +5899,8 @@ diff -u a/Telegram/lib_webview/webview/platform/linux/webview_linux.cpp b/Telegr
  }
  
  std::string GenerateStorageToken() {
-diff -ruN -x '*.orig' a/cmake/external/glib/CMakeLists.txt b/cmake/external/glib/CMakeLists.txt
---- a/cmake/external/glib/CMakeLists.txt	2026-12-03 20:47:18.043743262 +0100
-+++ b/cmake/external/glib/CMakeLists.txt	2026-12-03 20:43:33.331228537 +0100
+--- a/cmake/external/glib/CMakeLists.txt
++++ b/cmake/external/glib/CMakeLists.txt
 @@ -4,6 +4,8 @@
  # For license and copyright information please follow this link:
  # https://github.com/desktop-app/legal/blob/master/LEGAL
@@ -5953,9 +5910,8 @@ diff -ruN -x '*.orig' a/cmake/external/glib/CMakeLists.txt b/cmake/external/glib
  add_library(external_glib INTERFACE IMPORTED GLOBAL)
  add_library(desktop-app::external_glib ALIAS external_glib)
  
-diff -ruN -x '*.orig' a/cmake/external/qt/package.cmake b/cmake/external/qt/package.cmake
---- a/cmake/external/qt/package.cmake	2026-12-03 20:47:18.043842353 +0100
-+++ b/cmake/external/qt/package.cmake	2026-12-03 20:43:33.331325998 +0100
+--- a/cmake/external/qt/package.cmake
++++ b/cmake/external/qt/package.cmake
 @@ -65,7 +65,7 @@
  endif()
  

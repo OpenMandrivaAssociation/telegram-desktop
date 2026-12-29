@@ -1,16 +1,3 @@
-diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index 07782efa..137fd038 100644
---- a/Telegram/SourceFiles/core/crash_report_window.cpp
-+++ b/Telegram/SourceFiles/core/crash_report_window.cpp
-@@ -28,6 +28,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include <QtCore/QStandardPaths>
- #include <QtCore/QTimer>
- 
-+#define Z_DEFAULT_COMPRESSION (-1)
-+
- namespace {
- 
- constexpr auto kDefaultProxyPort = 80;
 diff --git a/Telegram/SourceFiles/payments/ui/payments_panel.cpp b/Telegram/SourceFiles/payments/ui/payments_panel.cpp
 index d5085396..12b2bc73 100644
 --- a/Telegram/SourceFiles/payments/ui/payments_panel.cpp
@@ -44,10 +31,14 @@ diff --git a/Telegram/lib_base/base/zlib_help.h b/Telegram/lib_base/base/zlib_he
 index 8480fa3d..75d35de5 100644
 --- a/Telegram/lib_base/base/zlib_help.h
 +++ b/Telegram/lib_base/base/zlib_help.h
-@@ -17,6 +17,11 @@
+@@ -17,6 +17,15 @@
  #undef small
  #endif // small
  
++#ifndef Z_DEFAULT_COMPRESSION
++#define Z_DEFAULT_COMPRESSION (-1)
++#endif
++
 +typedef void* voidp;
 +typedef void* voidpf;
 +typedef unsigned int uInt;

@@ -51,7 +51,7 @@
 Name: telegram-desktop
 # before every upgrade
 # try to up tg_owt project first
-Version:	7.5.4
+Version:	7.6.0
 Release:	1
 Group:	Networking/Instant Messenger
 
@@ -71,16 +71,15 @@ Summary: Telegram Desktop official messaging app
 # use the package-source.sh script in this repository.
 Source0: https://github.com/telegramdesktop/tdesktop/releases/download/v%{version}/%{appname}-%{version}%{tarsuffix}.tar.gz
 # cargo vendor of Telegram/ThirdParty/twidget/rust.
-# 7.5.4 adds libprisma and a git checkout of UnigramDev/regress, so the
-# 7.4.7 vendor tree cannot be reused. cargo's working directory is outside
-# the source tree, so the vendor patch passes the source replacement on
-# the command line. The build has no network.
+# The twidget submodule commit is unchanged from 7.5.4, so that vendor
+# tree is reused. cargo's working directory is outside the source tree,
+# so the vendor patch passes the source replacement on the command line.
+# The build has no network.
 Source1: twidget-7.5.4-rust-vendor.tar.xz
 
 Requires: hicolor-icon-theme
 
-# 7.5.4 needs tinyasr C API version 8 (tinyasr_set_para, and
-# tinyasr_session_new takes a trailing low_cpu argument). Do not link 7.5.3.
+# 7.6.0 keeps the 7.5.4 tdesktop-rust pins (tinyasr C API version 8).
 BuildRequires: pkgconfig(tdesktop_rust) >= 7.5.4
 # 7.5 builds TelegramWidgetHelper from twidget. The workspace asks for rust 1.96.
 BuildRequires: cargo >= 1.96
@@ -174,6 +173,7 @@ BuildRequires: cmake(Qt6Positioning)
 BuildRequires: cmake(KF6CoreAddons)
 BuildRequires: cmake(tg_owt)
 BuildRequires: tdlib-static
+BuildRequires: cmake(tde2e)
 BuildRequires: wayland-devel
 BuildRequires: qt6-qtwayland
 BuildRequires: mold
